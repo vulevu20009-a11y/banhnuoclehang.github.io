@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nước &amp; Bánh Lê Hằng — Đặt hàng</title>
+  <style>
+    :root {
+      --bg: #faf6f0;
+      --card: #ffffff;
+      --ink: #2b2118;
+      --muted: #6f5e4f;
+      --accent: #a8562a;
+      --accent-dark: #823f1c;
+      --border: #e6d8c8;
+      --ok: #1f6f43;
+      --err: #b3261e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 4px; font-size: 1.45rem; }
+    .sub { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .menu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-name { font-weight: 600; }
+    .menu-meta { color: var(--muted); font-size: 0.9rem; }
+    .qty-box { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .qty-val { min-width: 24px; text-align: center; font-weight: 600; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font: inherit;
+      background: #fff;
+    }
+    .summary-line { display: flex; justify-content: space-between; margin: 6px 0; }
+    .summary-total { font-size: 1.15rem; font-weight: 700; border-top: 1px solid var(--border); padding-top: 10px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary:hover { background: var(--accent-dark); }
+    button.secondary, a.link-btn {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+    }
+    .msg {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      display: none;
+      white-space: pre-line;
+    }
+    .msg.ok { display: block; background: #e9f6ee; color: var(--ok); border: 1px solid #b7e1c7; }
+    .msg.err { display: block; background: #fdecec; color: var(--err); border: 1px solid #f3c2c0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Nước &amp; Bánh Lê Hằng</h1>
+      <p class="sub">Đặt trước tối thiểu 30 phút • Xác nhận nhanh qua Zalo hoặc Messenger</p>
+    </header>
+
+    <section class="card">
+      <h2 style="margin:0 0 8px;font-size:1.15rem;">Thực đơn</h2>
+      <div id="menuStatus" class="menu-meta">Đang tải thực đơn...</div>
+      <div id="menuList"></div>
+    </section>
+
+    <form id="orderForm" class="card" novalidate>
+      <h2 style="margin:0 0 12px;font-size:1.15rem;">Thông tin nhận đơn</h2>
+      <div class="grid">
+        <div>
+          <label for="khachTen">Tên khách hàng *</label>
+          <input id="khachTen" name="khachTen" required placeholder="VD: Chị Lan" />
+        </div>
+        <div>
+          <label for="sdt">Số điện thoại *</label>
+          <input id="sdt" name="sdt" required inputmode="tel" placeholder="09xxxxxxxx" />
+        </div>
+        <div>
+          <label for="ngayNhan">Ngày nhận *</label>
+          <input id="ngayNhan" name="ngayNhan" type="date" required />
+        </div>
+        <div>
+          <label for="gioNhan">Giờ nhận *</label>
+          <input id="gioNhan" name="gioNhan" type="time" required />
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <label for="diaChi">Địa chỉ / Ghi chú giao nhận</label>
+        <textarea id="diaChi" name="diaChi" rows="2" placeholder="VD: Ít đá, giao cổng phụ..."></textarea>
+      </div>
+
+      <div style="margin-top:16px;">
+        <div class="summary-line"><span>Tạm tính</span><strong id="tamTinh">0đ</strong></div>
+        <div class="summary-line"><span>Cọc tham khảo</span><strong id="cocThamKhao">0đ</strong></div>
+        <div class="summary-line summary-total"><span>Tổng cộng</span><strong id="tongCong">0đ</strong></div>
+      </div>
+
+      <div class="actions">
+        <button id="submitBtn" class="primary" type="submit">Gửi đơn hàng</button>
+        <button id="copyBtn" class="secondary" type="button">Sao chép nội dung đơn</button>
+        <a id="zaloLink" class="link-btn" target="_blank" rel="noopener">Liên hệ Zalo</a>
+        <a id="messengerLink" class="link-btn" target="_blank" rel="noopener">Messenger</a>
+      </div>
+
+      <div id="statusBox" class="msg"></div>
+    </form>
+  </div>
+
+  <script>
+    // 1. Cấu hình 3 biến liên kết
+    const API = "https://script.google.com/macros/s/AKfycbwBA8cTaDptEzMGlIMYCdmeYICLmE4lqDrVe1aqq-0xJvtAJ2qHcI90o70UgmYrGON7_g/exec";
+    const ZALO = "https://zalo.me/g/dupdr7fpd7ocakyitc8r";
+    const MESSENGER = "https://m.me/le.vu.364578#";
+
+    const FALLBACK_CONFIG = {
+      sanPham: [],
+      nguongCoc: 200000,
+      tyLeCoc: 0.3
+    };
+
+    let state = {
+      sanPham: [],
+      nguongCoc: FALLBACK_CONFIG.nguongCoc,
+      tyLeCoc: FALLBACK_CONFIG.tyLeCoc,
+      gioHang: {} // { [ma]: soLuong }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const fmtVnd = (n) => Number(n || 0).toLocaleString("vi-VN") + "đ";
+
+    // Chuẩn hóa SĐT: dọn khoảng trắng, đổi +84... -> 0...
+    function normalizePhone(raw) {
+      let s = String(raw || "").replace(/[\s.-]/g, "");
+      if (s.startsWith("+84")) s = "0" + s.slice(3);
+      else if (s.startsWith("84") && s.length >= 11) s = "0" + s.slice(2);
+      return s;
+    }
+
+    // Kiểm tra mốc nhận phải rỗng-safe và cách hiện tại >= 30 phút
+    function validatePickupTime(ngayNhan, gioNhan) {
+      if (!ngayNhan || !gioNhan) {
+        return "Vui lòng chọn đầy đủ ngày nhận và giờ nhận.";
+      }
+      const partsDate = ngayNhan.split("-").map(Number);
+      const partsTime = gioNhan.split(":").map(Number);
+      if (partsDate.length !== 3 || partsTime.length < 2) {
+        return "Định dạng ngày hoặc giờ nhận không hợp lệ.";
+      }
+      const pickup = new Date(
+        partsDate[0],
+        partsDate[1] - 1,
+        partsDate[2],
+        partsTime[0],
+        partsTime[1],
+        0
+      );
+      if (Number.isNaN(pickup.getTime())) {
+        return "Không thể đọc mốc thời gian nhận đơn.";
+      }
+      const minAllowed = new Date(Date.now() + 30 * 60 * 1000);
+      if (pickup < minAllowed) {
+        return "Vui lòng đặt trước ít nhất 30 phút so với hiện tại.";
+      }
+      return "";
+    }
+
+    function calcSummary() {
+      let tong = 0;
+      for (const item of state.sanPham) {
+        const qty = state.gioHang[item.ma] || 0;
+        tong += qty * Number(item.gia || 0);
+      }
+      let coc = 0;
+      if (tong >= Number(state.nguongCoc || 0) && tong > 0) {
+        coc = Math.ceil((tong * Number(state.tyLeCoc || 0)) / 1000) * 1000;
+      }
+      $("tamTinh").textContent = fmtVnd(tong);
+      $("cocThamKhao").textContent = fmtVnd(coc);
+      $("tongCong").textContent = fmtVnd(tong);
+      return { tong, coc };
+    }
+
+    function renderMenu() {
+      const list = $("menuList");
+      list.innerHTML = "";
+      if (!state.sanPham.length) {
+        $("menuStatus").textContent = "Hiện chưa có món đang mở bán (hoặc đang dùng chế độ dự phòng).";
+        calcSummary();
+        return;
+      }
+      $("menuStatus").textContent = "";
+      for (const item of state.sanPham) {
+        const qty = state.gioHang[item.ma] || 0;
+        const row = document.createElement("div");
+        row.className = "menu-item";
+        row.innerHTML = `
+          <div>
+            <div class="menu-name">${escapeHtml(item.ten)}</div>
+            <div class="menu-meta">${fmtVnd(item.gia)}${item.donVi ? " / " + escapeHtml(item.donVi) : ""}</div>
+          </div>
+          <div class="qty-box">
+            <button type="button" class="qty-btn" data-act="dec" data-ma="${escapeAttr(item.ma)}">−</button>
+            <span class="qty-val">${qty}</span>
+            <button type="button" class="qty-btn" data-act="inc" data-ma="${escapeAttr(item.ma)}">+</button>
+          </div>
+        `;
+        list.appendChild(row);
+      }
+      calcSummary();
+    }
+
+    function escapeHtml(v) {
+      return String(v ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+    function escapeAttr(v) {
+      return escapeHtml(v).replace(/`/g, "&#96;");
+    }
+
+    function buildOrderText
