@@ -131,19 +131,24 @@
     }
     .bs-thumb {
       width: 100%;
-      aspect-ratio: 4 / 3;
-      max-height: 92px;
+      aspect-ratio: 1 / 1;
       object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
+      object-position: center;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      background:
+        linear-gradient(#fdf8f2, #fdf8f2) padding-box,
+        linear-gradient(135deg, #fff6c2, #f5c542, #fffbe0, #d49b1a) border-box;
+      box-shadow:
+        0 6px 18px rgba(212, 155, 26, 0.28),
+        0 0 0 1px rgba(255, 248, 214, 0.75) inset;
       display: block;
     }
     .bs-name {
       font-size: 0.92rem;
       font-weight: 700;
       line-height: 1.25;
-      margin-top: 6px;
+      margin-top: 8px;
     }
     .bs-price {
       font-size: 0.82rem;
@@ -161,17 +166,35 @@
     .menu-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       min-width: 0;
     }
     .menu-thumb {
-      width: 56px;
-      height: 56px;
+      width: 72px;
+      height: 72px;
+      aspect-ratio: 1 / 1;
       object-fit: cover;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--bg);
+      object-position: center;
+      border-radius: 16px;
+      border: 1px solid rgba(139, 79, 35, 0.16);
+      box-shadow: 0 4px 12px rgba(105, 58, 22, 0.08);
+      background: #fdf8f2;
       flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+    .menu-item:hover .menu-thumb,
+    .menu-card:hover .menu-thumb {
+      transform: scale(1.04);
+    }
+    .menu-item.is-bestseller .menu-thumb,
+    .menu-card.is-bestseller .menu-thumb {
+      border: 2px solid transparent;
+      background:
+        linear-gradient(#fdf8f2, #fdf8f2) padding-box,
+        linear-gradient(135deg, #fff6c2, #f5c542, #fffbe0, #d49b1a) border-box;
+      box-shadow:
+        0 6px 18px rgba(212, 155, 26, 0.28),
+        0 0 0 1px rgba(255, 248, 214, 0.75) inset;
     }
     .menu-name { font-weight: 600; }
     .menu-meta { color: var(--muted); font-size: 0.9rem; }
@@ -231,6 +254,10 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+    }
+    a.link-btn {
+      opacity: 1;
+      pointer-events: auto;
     }
     .msg {
       margin-top: 12px;
@@ -308,8 +335,8 @@
       <div class="actions">
         <button id="submitBtn" class="primary" type="submit">Gửi đơn hàng</button>
         <button id="copyBtn" class="secondary" type="button">Sao chép nội dung đơn</button>
-        <a id="zaloLink" class="link-btn" target="_blank" rel="noopener">Liên hệ Zalo</a>
-        <a id="messengerLink" class="link-btn" target="_blank" rel="noopener">Messenger</a>
+        <a id="zaloLink" class="link-btn" href="https://zalo.me/g/dupdr7fpd7ocakyitc8r" target="_blank" rel="noopener noreferrer">Liên hệ Zalo</a>
+        <a id="messengerLink" class="link-btn" href="https://m.me/le.vu.364578" target="_blank" rel="noopener noreferrer">Messenger</a>
       </div>
 
       <div id="statusBox" class="msg"></div>
@@ -319,7 +346,7 @@
   <script>
     const API = "https://script.google.com/macros/s/AKfycbwBA8cTaDptEzMGlIMYCdmeYICLmE4lqDrVe1aqq-0xJvtAJ2qHcI90o70UgmYrGON7_g/exec";
     const ZALO = "https://zalo.me/g/dupdr7fpd7ocakyitc8r";
-    const MESSENGER = "https://m.me/le.vu.364578#";
+    const MESSENGER = "https://m.me/le.vu.364578";
     const PICKUP_ADDRESS = "125, đường Cô Bắc, Dĩ An, TP Hồ Chí Minh";
 
     const FALLBACK_CONFIG = {
@@ -339,6 +366,18 @@
 
     const $ = (id) => document.getElementById(id);
     const fmtVnd = (n) => Number(n || 0).toLocaleString("vi-VN") + "đ";
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(s) {
+      return escapeHtml(s).replace(/'/g, "&#39;");
+    }
 
     function normalizePhone(raw) {
       let s = String(raw || "").replace(/[\s.-]/g, "");
@@ -429,13 +468,15 @@
       $("menuStatus").textContent = "";
 
       const bestSellers = pickAutoBestSellers(state.sanPham);
+      const bestCodes = new Set(bestSellers.map((x) => String(x.ma)));
+
       if (bestSellers.length) {
         bsBox.style.display = "block";
         for (const item of bestSellers) {
           const qty = state.gioHang[item.ma] || 0;
           const imgSrc = getItemImage(item);
           const card = document.createElement("div");
-          card.className = "bs-card";
+          card.className = "bs-card is-bestseller";
           card.innerHTML = `
             <div>
               ${imgSrc ? `<img class="bs-thumb" src="${escapeAttr(imgSrc)}" alt="${escapeAttr(item.ten)}" loading="lazy" onerror="this.style.display='none'">` : ""}
@@ -457,11 +498,157 @@
       for (const item of state.sanPham) {
         const qty = state.gioHang[item.ma] || 0;
         const imgSrc = getItemImage(item);
+        const isBest = bestCodes.has(String(item.ma)) || getAutoBestScore(item, 0).flagged === 1;
         const row = document.createElement("div");
-        row.className = "menu-item";
+        row.className = "menu-item" + (isBest ? " is-bestseller" : "");
         row.innerHTML = `
           <div class="menu-left">
             ${imgSrc ? `<img class="menu-thumb" src="${escapeAttr(imgSrc)}" alt="${escapeAttr(item.ten)}" loading="lazy" onerror="this.style.display='none'">` : ""}
             <div>
               <div class="menu-name">${escapeHtml(item.ten)}</div>
-              <div class="menu-meta">${fmtVnd(item.gia)}${item.donVi ? " / " + escapeHtml(item.donVi) :
+              <div class="menu-meta">${fmtVnd(item.gia)}${item.donVi ? " / " + escapeHtml(item.donVi) : ""}</div>
+            </div>
+          </div>
+          <div class="qty-box">
+            <button type="button" class="qty-btn" data-act="dec" data-ma="${escapeAttr(item.ma)}">−</button>
+            <span class="qty-val">${qty}</span>
+            <button type="button" class="qty-btn" data-act="inc" data-ma="${escapeAttr(item.ma)}">+</button>
+          </div>
+        `;
+        list.appendChild(row);
+      }
+
+      calcSummary();
+    }
+
+    function bindQtyEvents(container) {
+      container.addEventListener("click", (e) => {
+        const btn = e.target.closest(".qty-btn");
+        if (!btn) return;
+        const ma = btn.dataset.ma;
+        const act = btn.dataset.act;
+        const cur = state.gioHang[ma] || 0;
+        state.gioHang[ma] = act === "inc" ? cur + 1 : Math.max(0, cur - 1);
+        renderMenu();
+      });
+    }
+
+    function buildOrderSummary() {
+      const lines = [];
+      let tong = 0;
+      for (const item of state.sanPham) {
+        const qty = state.gioHang[item.ma] || 0;
+        if (qty > 0) {
+          const lineTotal = qty * Number(item.gia || 0);
+          tong += lineTotal;
+          lines.push(`- ${item.ten}: ${qty} ${item.donVi || "phần"} (${fmtVnd(lineTotal)})`);
+        }
+      }
+      const { coc } = calcSummary();
+      return [
+        "ĐƠN NƯỚC & BÁNH LÊ HẰNG",
+        `Khách: ${$("khachTen").value.trim() || "(chưa nhập)"}`,
+        `SĐT: ${normalizePhone($("sdt").value) || "(chưa nhập)"}`,
+        `Nhận: ${$("ngayNhan").value || ""} ${$("gioNhan").value || ""}`.trim(),
+        `Điểm nhận: ${$("pickupAddress").textContent.trim()}`,
+        lines.length ? lines.join("\n") : "(Chưa chọn món)",
+        `Tổng: ${fmtVnd(tong)} | Cọc tham khảo: ${fmtVnd(coc)}`,
+        $("ghiChuMon").value.trim() ? `Ghi chú: ${$("ghiChuMon").value.trim()}` : ""
+      ].filter(Boolean).join("\n");
+    }
+
+    function showStatus(type, text) {
+      const box = $("statusBox");
+      box.className = "msg " + type;
+      box.textContent = text;
+    }
+
+    async function loadMenu() {
+      try {
+        const res = await fetch(API + "?t=" + Date.now(), { cache: "no-store" });
+        const data = await res.json();
+        if (data && data.ok) {
+          state.sanPham = Array.isArray(data.sanPham) ? data.sanPham : [];
+          if (data.nguongCoc != null) state.nguongCoc = Number(data.nguongCoc);
+          if (data.tyLeCoc != null) state.tyLeCoc = Number(data.tyLeCoc);
+          if (data.diaChiNhan) $("pickupAddress").textContent = data.diaChiNhan;
+        }
+      } catch (err) {
+        $("menuStatus").textContent = "Không tải được thực đơn từ máy chủ. Vui lòng tải lại trang.";
+      }
+      renderMenu();
+    }
+
+    $("zaloLink").href = ZALO;
+    $("messengerLink").href = MESSENGER;
+    bindQtyEvents($("bestSellerList"));
+    bindQtyEvents($("menuList"));
+
+    $("copyAddrBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText($("pickupAddress").textContent || PICKUP_ADDRESS);
+        $("copyAddrBtn").textContent = "Đã sao chép";
+        setTimeout(() => { $("copyAddrBtn").textContent = "Sao chép địa chỉ"; }, 1800);
+      } catch (_) {}
+    });
+
+    $("copyBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(buildOrderSummary());
+        showStatus("ok", "Đã sao chép nội dung đơn hàng.");
+      } catch (_) {
+        showStatus("err", "Không sao chép được tự động, hãy chọn và copy thủ công.");
+      }
+    });
+
+    $("orderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const ten = $("khachTen").value.trim();
+      const sdt = normalizePhone($("sdt").value);
+      const ngayNhan = $("ngayNhan").value;
+      const gioNhan = $("gioNhan").value;
+      const items = state.sanPham
+        .map((item) => ({ ma: item.ma, ten: item.ten, soLuong: state.gioHang[item.ma] || 0, gia: Number(item.gia || 0) }))
+        .filter((x) => x.soLuong > 0);
+
+      if (!ten || !sdt) return showStatus("err", "Vui lòng nhập tên khách hàng và số điện thoại.");
+      if (!items.length) return showStatus("err", "Vui lòng chọn ít nhất 1 món trước khi gửi đơn.");
+      const timeErr = validatePickupTime(ngayNhan, gioNhan);
+      if (timeErr) return showStatus("err", timeErr);
+
+      const submitBtn = $("submitBtn");
+      submitBtn.disabled = true;
+      try {
+        const { tong, coc } = calcSummary();
+        const res = await fetch(API, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            khachTen: ten,
+            sdt,
+            ngayNhan,
+            gioNhan,
+            ghiChuMon: $("ghiChuMon").value.trim(),
+            diaChiNhan: $("pickupAddress").textContent.trim(),
+            tongTien: tong,
+            cocThamKhao: coc,
+            chiTiet: items
+          })
+        });
+        const data = await res.json().catch(() => ({ ok: true }));
+        if (data && data.ok === false) {
+          showStatus("err", data.error || "Máy chủ từ chối đơn hàng.");
+        } else {
+          showStatus("ok", "Đã gửi đơn hàng thành công. Bạn có thể bấm Zalo hoặc Messenger để xác nhận nhanh.");
+        }
+      } catch (_) {
+        showStatus("err", "Gửi đơn thất bại. Vui lòng bấm Sao chép nội dung đơn và gửi qua Zalo/Messenger.");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    loadMenu();
+  </script>
+</body>
+</html>
