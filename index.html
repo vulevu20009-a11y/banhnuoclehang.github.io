@@ -10,6 +10,7 @@
       --card: #ffffff;
       --ink: #2b2118;
       --muted: #6f5e4f;
+      --placeholder: #9ca3af;
       --accent: #a8562a;
       --accent-dark: #823f1c;
       --border: #e6d8c8;
@@ -18,7 +19,7 @@
       --pickup-bg: #fff3e6;
       --pickup-border: #d97724;
     }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -219,7 +220,15 @@
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
     }
+    .field-group { min-width: 0; }
     label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+    .hint-above-time {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 0 0 6px;
+      line-height: 1.35;
+    }
     input, textarea, select {
       width: 100%;
       padding: 10px 12px;
@@ -227,6 +236,38 @@
       border-radius: 10px;
       font: inherit;
       background: #fff;
+      color: var(--ink);
+    }
+    .time-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .time-input-wrap input[type="time"] {
+      width: 100%;
+      background: transparent;
+      position: relative;
+      z-index: 2;
+    }
+    .time-input-wrap.is-empty input[type="time"] {
+      color: transparent;
+    }
+    .time-input-wrap.is-empty input[type="time"]::-webkit-datetime-edit {
+      color: transparent;
+    }
+    .time-input-wrap.is-empty::before {
+      content: attr(data-placeholder);
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--placeholder);
+      font-size: 0.95rem;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .time-input-wrap:not(.is-empty) input[type="time"] {
+      color: var(--ink);
     }
     .summary-line { display: flex; justify-content: space-between; margin: 6px 0; }
     .summary-total {
@@ -294,7 +335,7 @@
   <div class="wrap">
     <header>
       <h1>Nước &amp; Bánh Lê Hằng</h1>
-      <p class="sub">Đặt trước tối thiểu 30 phút • Xác nhận nhanh qua Zalo hoặc Messenger</p>
+      <p class="sub">ĐẶT TRƯỚC ÍT NHẤT 20 PHÚT TRƯỚC KHI LẤY (đặt 12 h thì ghi 12 h 20p để các bạn không phải chờ )❤️ &bull; Xác nhận nhanh qua Zalo hoặc Messenger</p>
     </header>
 
     <div class="pickup-banner" role="region" aria-label="Địa chỉ nhận hàng">
@@ -323,21 +364,24 @@
     <form id="orderForm" class="card" novalidate>
       <h2 style="margin:0 0 12px;font-size:1.15rem;">Thông tin nhận đơn</h2>
       <div class="grid">
-        <div>
+        <div class="field-group">
           <label for="khachTen">Tên khách hàng *</label>
           <input id="khachTen" name="khachTen" required placeholder="VD: Chị Lan" />
         </div>
-        <div>
+        <div class="field-group">
           <label for="sdt">Số điện thoại *</label>
           <input id="sdt" name="sdt" required inputmode="tel" placeholder="09xxxxxxxx" />
         </div>
-        <div>
+        <div class="field-group">
           <label for="ngayNhan">Ngày nhận *</label>
           <input id="ngayNhan" name="ngayNhan" type="date" required />
         </div>
-        <div>
+        <div class="field-group">
           <label for="gioNhan">Giờ nhận *</label>
-          <input id="gioNhan" name="gioNhan" type="time" required />
+          <small class="hint-above-time">hãy thêm ít nhất 20 phút nếu bạn đặt lúc 12 h</small>
+          <div class="time-input-wrap is-empty" data-placeholder="giờ và phút">
+            <input id="gioNhan" name="gioNhan" type="time" required />
+          </div>
         </div>
       </div>
 
@@ -368,6 +412,7 @@
     const ZALO = "https://zalo.me/g/dupdr7fpd7ocakyitc8r";
     const MESSENGER = "https://m.me/le.vu.364578";
     const PICKUP_ADDRESS = "125, đường Cô Bắc, Dĩ An, TP Hồ Chí Minh";
+    const MIN_LEAD_MINUTES = 20;
 
     const FALLBACK_CONFIG = {
       sanPham: [],
@@ -426,9 +471,9 @@
       if (Number.isNaN(pickup.getTime())) {
         return "Không thể đọc mốc thời gian nhận đơn.";
       }
-      const minAllowed = new Date(Date.now() + 30 * 60 * 1000);
+      const minAllowed = new Date(Date.now() + MIN_LEAD_MINUTES * 60 * 1000);
       if (pickup < minAllowed) {
-        return "Vui lòng đặt trước ít nhất 30 phút so với hiện tại.";
+        return `Vui lòng đặt trước ít nhất ${MIN_LEAD_MINUTES} phút so với hiện tại.`;
       }
       return "";
     }
@@ -588,6 +633,21 @@
         return "LH-" + window.crypto.randomUUID().slice(0, 8).toUpperCase();
       }
       return "LH-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+    }
+
+    const timeInput = $("gioNhan");
+    const timeWrap = timeInput ? timeInput.closest(".time-input-wrap") : null;
+
+    function syncTimePlaceholder() {
+      if (!timeInput || !timeWrap) return;
+      timeWrap.classList.toggle("is-empty", !timeInput.value);
+    }
+
+    if (timeInput) {
+      syncTimePlaceholder();
+      timeInput.addEventListener("input", syncTimePlaceholder);
+      timeInput.addEventListener("change", syncTimePlaceholder);
+      timeInput.addEventListener("blur", syncTimePlaceholder);
     }
 
     async function loadMenu() {
