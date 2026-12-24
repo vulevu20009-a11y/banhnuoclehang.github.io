@@ -143,7 +143,9 @@
         0 6px 18px rgba(212, 155, 26, 0.28),
         0 0 0 1px rgba(255, 248, 214, 0.75) inset;
       display: block;
+      transition: transform 0.25s ease;
     }
+    .bs-card:hover .bs-thumb { transform: scale(1.03); }
     .bs-name {
       font-size: 0.92rem;
       font-weight: 700;
@@ -182,12 +184,8 @@
       flex-shrink: 0;
       transition: transform 0.25s ease;
     }
-    .menu-item:hover .menu-thumb,
-    .menu-card:hover .menu-thumb {
-      transform: scale(1.04);
-    }
-    .menu-item.is-bestseller .menu-thumb,
-    .menu-card.is-bestseller .menu-thumb {
+    .menu-item:hover .menu-thumb { transform: scale(1.04); }
+    .menu-item.is-bestseller .menu-thumb {
       border: 2px solid transparent;
       background:
         linear-gradient(#fdf8f2, #fdf8f2) padding-box,
@@ -231,7 +229,12 @@
       background: #fff;
     }
     .summary-line { display: flex; justify-content: space-between; margin: 6px 0; }
-    .summary-total { font-size: 1.15rem; font-weight: 700; border-top: 1px solid var(--border); padding-top: 10px; }
+    .summary-total {
+      font-size: 1.15rem;
+      font-weight: 700;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
     button.primary {
       background: var(--accent);
@@ -243,6 +246,7 @@
       cursor: pointer;
     }
     button.primary:hover { background: var(--accent-dark); }
+    button.primary:disabled { opacity: 0.65; cursor: not-allowed; }
     button.secondary, a.link-btn {
       background: var(--bg);
       color: var(--ink);
@@ -254,10 +258,16 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
     a.link-btn {
       opacity: 1;
       pointer-events: auto;
+    }
+    .actions.highlight-contact a.link-btn {
+      border-color: var(--accent);
+      background: #fff3e6;
+      box-shadow: 0 0 0 3px rgba(217, 119, 36, 0.22);
     }
     .msg {
       margin-top: 12px;
@@ -266,8 +276,18 @@
       display: none;
       white-space: pre-line;
     }
-    .msg.ok { display: block; background: #e9f6ee; color: var(--ok); border: 1px solid #b7e1c7; }
-    .msg.err { display: block; background: #fdecec; color: var(--err); border: 1px solid #f3c2c0; }
+    .msg.ok {
+      display: block;
+      background: #e9f6ee;
+      color: var(--ok);
+      border: 1px solid #b7e1c7;
+    }
+    .msg.err {
+      display: block;
+      background: #fdecec;
+      color: var(--err);
+      border: 1px solid #f3c2c0;
+    }
   </style>
 </head>
 <body>
@@ -339,7 +359,7 @@
         <a id="messengerLink" class="link-btn" href="https://m.me/le.vu.364578" target="_blank" rel="noopener noreferrer">Messenger</a>
       </div>
 
-      <div id="statusBox" class="msg"></div>
+      <div id="statusBox" class="msg" role="status" aria-live="polite"></div>
     </form>
   </div>
 
@@ -563,6 +583,13 @@
       box.textContent = text;
     }
 
+    function createSubmissionId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return "LH-" + window.crypto.randomUUID().slice(0, 8).toUpperCase();
+      }
+      return "LH-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+    }
+
     async function loadMenu() {
       try {
         const res = await fetch(API + "?t=" + Date.now(), { cache: "no-store" });
@@ -595,7 +622,7 @@
     $("copyBtn").addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(buildOrderSummary());
-        showStatus("ok", "Đã sao chép nội dung đơn hàng.");
+        showStatus("ok", "Đã sao chép nội dung đơn hàng. Bạn có thể dán trực tiếp vào Zalo hoặc Messenger.");
       } catch (_) {
         showStatus("err", "Không sao chép được tự động, hãy chọn và copy thủ công.");
       }
@@ -603,6 +630,9 @@
 
     $("orderForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const actionsEl = document.querySelector(".actions");
+      actionsEl?.classList.remove("highlight-contact");
+
       const ten = $("khachTen").value.trim();
       const sdt = normalizePhone($("sdt").value);
       const ngayNhan = $("ngayNhan").value;
@@ -618,12 +648,15 @@
 
       const submitBtn = $("submitBtn");
       submitBtn.disabled = true;
+      const maGui = createSubmissionId();
+
       try {
         const { tong, coc } = calcSummary();
         const res = await fetch(API, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
+            maGui,
             khachTen: ten,
             sdt,
             ngayNhan,
@@ -639,10 +672,21 @@
         if (data && data.ok === false) {
           showStatus("err", data.error || "Máy chủ từ chối đơn hàng.");
         } else {
-          showStatus("ok", "Đã gửi đơn hàng thành công. Bạn có thể bấm Zalo hoặc Messenger để xác nhận nhanh.");
+          const maDon = data && (data.maDon || data.orderCode) ? ` (${data.maDon || data.orderCode})` : "";
+          showStatus(
+            "ok",
+            `Đặt đơn thành công${maDon}! Vui lòng bấm Liên hệ Zalo hoặc Messenger bên dưới để xác nhận nhanh (nếu cần gửi thủ công, hãy bấm Sao chép nội dung đơn).\nCảm ơn quý khách đã tin tưởng và ủng hộ Nước & Bánh Lê Hằng!`
+          );
+          actionsEl?.classList.add("highlight-contact");
+          $("statusBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
         }
       } catch (_) {
-        showStatus("err", "Gửi đơn thất bại. Vui lòng bấm Sao chép nội dung đơn và gửi qua Zalo/Messenger.");
+        showStatus(
+          "err",
+          "Gửi tự động chưa thành công. Vui lòng bấm Sao chép nội dung đơn rồi liên hệ Zalo hoặc Messenger bên dưới để đặt nhanh.\nCảm ơn quý khách đã thông cảm!"
+        );
+        actionsEl?.classList.add("highlight-contact");
+        $("statusBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
       } finally {
         submitBtn.disabled = false;
       }
