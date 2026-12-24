@@ -631,6 +631,8 @@
 }
 
 function bindQtyEvents(container) {
+  if (!container) return;
+
   container.addEventListener("click", (e) => {
     const btn = e.target.closest(".qty-btn");
     if (!btn) return;
@@ -650,6 +652,17 @@ function bindQtyEvents(container) {
     }
     setQty(ma, next);
   };
+
+  container.addEventListener("change", (e) => {
+    const input = e.target.closest(".qty-input");
+    if (input) commitInput(input);
+  });
+
+  container.addEventListener("blur", (e) => {
+    const input = e.target.closest(".qty-input");
+    if (input) commitInput(input);
+  }, true);
+}
 
   container.addEventListener("change", (e) => {
     const input = e.target.closest(".qty-input");
