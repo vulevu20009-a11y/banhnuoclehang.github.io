@@ -18,19 +18,36 @@
       --err: #b3261e;
       --pickup-bg: #fff3e6;
       --pickup-border: #d97724;
+      --blue-frame-url: url("image/khung-xanh.jpg");
     }
     *, *::before, *::after { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
+      min-height: 100%;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
       color: var(--ink);
       line-height: 1.5;
     }
+
+    /* NỀN MẶC ĐỊNH CỦA WEB: KHUNG ẢNH XANH ĐẦY ĐỦ Ở ĐẰNG SAU (KHÔNG CHỈNH NÉT/MÀU) */
+    .web-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-color: #eef5fc;
+      background-image: var(--blue-frame-url);
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+    }
+
     .wrap {
+      position: relative;
+      z-index: 1;
       max-width: 780px;
       margin: 0 auto;
-      padding: 20px 16px 56px;
+      padding: 24px 16px 56px;
     }
     header {
       background: var(--card);
@@ -439,140 +456,77 @@
       min-width: 48px;
     }
 
-    /* MÀN HÌNH NGHỈ BÁN CHỦ ĐỘNG (KHUNG VÀNG ÁNH KIM + CHỮ TÍM GALAXY) */
+    /* MÀN HÌNH NGHỈ BÁN CHỦ ĐỘNG (KHÔNG KHUNG VÀNG, CHỮ KÝ KHẮC NỔI ĐEN ĐỔ BÓNG) */
     .shop-closed-screen {
       display: none;
       min-height: 100vh;
       align-items: center;
       justify-content: center;
-      padding: 24px 16px;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(255, 224, 130, 0.25), transparent 45%),
-        radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.14), transparent 50%),
-        #fffaf2;
+      padding: 48px 24px;
+      position: relative;
+      z-index: 2;
     }
     .shop-closed-screen.show {
       display: flex;
     }
-    .gold-frame-card {
-      position: relative;
+    .closed-signature-box {
       width: 100%;
-      max-width: 420px;
-      padding: 64px 36px 72px;
+      max-width: 560px;
+      padding: 24px 20px;
       text-align: center;
-      background: linear-gradient(160deg, #fffdf7 0%, #fdf6e3 50%, #fffbf0 100%);
-      filter: drop-shadow(0 16px 32px rgba(184, 134, 11, 0.22));
-    }
-    .gold-frame-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 0;
-    }
-    .gold-frame-content {
-      position: relative;
-      z-index: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
+      gap: 18px;
     }
-    .galaxy-text {
-      background: linear-gradient(135deg, #2e1065 0%, #6d28d9 35%, #a855f7 65%, #3b0764 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      font-weight: 800;
-      letter-spacing: 0.02em;
+    .engraved-signature {
+      color: #0b0b0d;
+      font-family: "Segoe Script", "Brush Script MT", "Lucida Handwriting", Georgia, serif;
+      text-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.85),
+        0 -1px 0 rgba(0, 0, 0, 0.45),
+        0 6px 16px rgba(0, 0, 0, 0.35);
     }
     .closed-reason {
       margin: 0;
-      font-size: clamp(1.35rem, 4vw, 1.65rem);
-      line-height: 1.35;
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+      font-weight: 700;
+      line-height: 1.25;
       text-transform: uppercase;
     }
     .closed-until {
       margin: 0;
-      font-size: clamp(1.05rem, 3vw, 1.2rem);
-      line-height: 1.45;
-      padding: 10px 16px;
-      border-radius: 12px;
-      background: rgba(109, 40, 217, 0.07);
-      border: 1px solid rgba(212, 175, 55, 0.55);
+      font-size: clamp(1.25rem, 3.6vw, 1.7rem);
+      font-weight: 700;
+      line-height: 1.4;
+      display: block;
+      visibility: visible;
+      opacity: 1;
     }
     .closed-thanks {
       margin: 6px 0 0;
-      font-size: 1.05rem;
-      line-height: 1.5;
+      font-size: clamp(1.2rem, 3.4vw, 1.55rem);
+      font-weight: 700;
+      line-height: 1.45;
     }
     .closed-thanks .heart {
-      color: #e11d48;
-      -webkit-text-fill-color: #e11d48;
-      font-size: 1.2em;
+      color: #c81e3a;
+      font-family: system-ui, sans-serif;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
     }
   </style>
 </head>
 <body>
-  <!-- MÀN HÌNH NGHỈ BÁN CHỦ ĐỘNG (KHUNG VÀNG ÁNH KIM) -->
-  <div id="shopClosedScreen" class="shop-closed-screen" role="alert" aria-live="assertive">
-    <div class="gold-frame-card">
-      <svg class="gold-frame-svg" viewBox="0 0 360 560" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#f7e28b" />
-            <stop offset="28%" stop-color="#d4af37" />
-            <stop offset="52%" stop-color="#fff4b8" />
-            <stop offset="76%" stop-color="#b8860b" />
-            <stop offset="100%" stop-color="#f3d673" />
-          </linearGradient>
-        </defs>
-        <!-- Khung viền kép vát cong nữ tính (tối ưu từ mẫu số 3 trong ảnh) -->
-        <path d="M180 12 L212 38 Q228 50 248 56 L308 82 Q334 94 334 122 L334 438 Q334 466 308 478 L248 504 Q228 510 212 522 L180 548 L148 522 Q132 510 112 504 L52 478 Q26 466 26 438 L26 122 Q26 94 52 82 L112 56 Q132 50 148 38 Z"
-              fill="none" stroke="url(#goldGrad)" stroke-width="5" stroke-linejoin="round" />
-        <path d="M180 24 L208 47 Q222 58 242 64 L298 88 Q322 99 322 124 L322 436 Q322 461 298 472 L242 496 Q222 502 208 513 L180 536 L152 513 Q138 502 118 496 L62 472 Q38 461 38 436 L38 124 Q38 99 62 88 L118 64 Q138 58 152 47 Z"
-              fill="none" stroke="url(#goldGrad)" stroke-width="2" stroke-linejoin="round" />
-        <!-- Dải lụa mềm mại bên phải -->
-        <path d="M286 118 C328 165, 314 235, 304 285 C296 322, 318 362, 302 412"
-              fill="none" stroke="url(#goldGrad)" stroke-width="3.2" stroke-linecap="round" />
-        <!-- Bông hoa góc trên phải -->
-        <g transform="translate(284, 118)" fill="none" stroke="url(#goldGrad)" stroke-width="2">
-          <circle cx="0" cy="0" r="6" fill="url(#goldGrad)" opacity="0.85" />
-          <ellipse cx="0" cy="-13" rx="6" ry="9" />
-          <ellipse cx="12" cy="-5" rx="6" ry="9" transform="rotate(68 12 -5)" />
-          <ellipse cx="8" cy="11" rx="6" ry="9" transform="rotate(140 8 11)" />
-          <ellipse cx="-8" cy="11" rx="6" ry="9" transform="rotate(-140 -8 11)" />
-          <ellipse cx="-12" cy="-5" rx="6" ry="9" transform="rotate(-68 -12 -5)" />
-        </g>
-        <!-- Hoa nhỏ điểm xuyết -->
-        <g transform="translate(268, 146)" fill="none" stroke="url(#goldGrad)" stroke-width="1.6">
-          <circle cx="0" cy="0" r="2.2" fill="url(#goldGrad)" />
-          <circle cx="0" cy="-5" r="2.4" />
-          <circle cx="5" cy="-1" r="2.4" />
-          <circle cx="3" cy="5" r="2.4" />
-          <circle cx="-3" cy="5" r="2.4" />
-          <circle cx="-5" cy="-1" r="2.4" />
-        </g>
-        <!-- Hoa nhỏ cuối dải lụa -->
-        <circle cx="302" cy="416" r="4.5" fill="url(#goldGrad)" />
-        <!-- Họa tiết đối xứng đáy khung -->
-        <g stroke="url(#goldGrad)" fill="none" stroke-width="2" stroke-linecap="round">
-          <line x1="180" y1="458" x2="180" y2="512" />
-          <circle cx="180" cy="454" r="2.5" fill="url(#goldGrad)" />
-          <path d="M180 510 C168 502, 158 516, 170 518 C176 519, 180 514, 180 510 Z" />
-          <path d="M180 510 C192 502, 202 516, 190 518 C184 519, 180 514, 180 510 Z" />
-          <path d="M150 518 Q164 524 180 518 Q196 524 210 518" stroke-width="1.6" />
-        </g>
-      </svg>
+  <div class="web-backdrop" aria-hidden="true"></div>
 
-      <div class="gold-frame-content">
-        <p id="closedReasonText" class="galaxy-text closed-reason">TẠM NGHỈ BÁN</p>
-        <p id="closedUntilText" class="galaxy-text closed-until">MỞ BÁN LẠI: SỚM NHẤT CÓ THỂ</p>
-        <p class="galaxy-text closed-thanks">
-          Rất mong sự ủng hộ của quý khách trong tương lai <span class="heart" aria-hidden="true">❤️</span>
-        </p>
-      </div>
+  <!-- MÀN HÌNH NGHỈ BÁN CHỦ ĐỘNG -->
+  <div id="shopClosedScreen" class="shop-closed-screen" role="alert" aria-live="assertive">
+    <div class="closed-signature-box">
+      <p id="closedReasonText" class="engraved-signature closed-reason">TẠM NGHỈ BÁN</p>
+      <p id="closedUntilText" class="engraved-signature closed-until">MỞ BÁN LẠI: SỚM NHẤT CÓ THỂ</p>
+      <p class="engraved-signature closed-thanks">
+        Rất mong sự ủng hộ của quý khách trong tương lai <span class="heart" aria-hidden="true">❤️</span>
+      </p>
     </div>
   </div>
 
@@ -749,8 +703,8 @@
       if (state.shopClosed) {
         $("closedReasonText").textContent = state.lyDoNghi || "TẠM NGHỈ BÁN";
         $("closedUntilText").textContent = state.ngayMoLai
-          ? `THỜI GIAN MỞ BÁN LẠI: ${state.ngayMoLai}`
-          : "THỜI GIAN MỞ BÁN LẠI: SẼ THÔNG BÁO SAU";
+          ? `Nghỉ đến ngày mở bán lại: ${state.ngayMoLai}`
+          : "Nghỉ đến ngày mở bán lại: Sẽ thông báo sớm nhất";
         screen.classList.add("show");
         app.style.display = "none";
       } else {
@@ -1046,7 +1000,6 @@
         const res = await fetch(API + "?t=" + Date.now(), { cache: "no-store" });
         const data = await res.json();
         if (data && data.ok) {
-          // Chế độ nghỉ bán chủ động từ Google Sheet
           const closedFlag = String(data.dongCuaChuDong ?? data.tamNghi ?? "").trim().toUpperCase();
           const isManualClosed =
             data.dongCuaChuDong === true ||
