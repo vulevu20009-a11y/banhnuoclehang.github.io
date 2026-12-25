@@ -18,28 +18,32 @@
       --err: #b3261e;
       --pickup-bg: #fff3e6;
       --pickup-border: #d97724;
-      --blue-frame-url: url("image/khunganh-1.jpg");
+      --sales-frame-url: url("image/khunganh-1.jpg");
     }
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
       margin: 0;
       min-height: 100%;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
       color: var(--ink);
       line-height: 1.5;
     }
 
-    /* NỀN MẶC ĐỊNH CỦA WEB: KHUNG ẢNH XANH ĐẦY ĐỦ Ở ĐẰNG SAU (KHÔNG CHỈNH NÉT/MÀU) */
-    .web-backdrop {
+    /* NỀN KHUNG BÁN HÀNG: ẢNH KHUNG XANH ĐẦY ĐỦ Ở ĐẰNG SAU (KHÔNG CHỈNH NÉT/MÀU) */
+    .sales-backdrop {
       position: fixed;
       inset: 0;
       z-index: -1;
       pointer-events: none;
       background-color: #eef5fc;
-      background-image: var(--blue-frame-url);
+      background-image: var(--sales-frame-url);
       background-position: center center;
       background-repeat: no-repeat;
       background-size: 100% 100%;
+    }
+    body.is-shop-closed .sales-backdrop {
+      display: none;
     }
 
     .wrap {
@@ -456,75 +460,84 @@
       min-width: 48px;
     }
 
-    /* MÀN HÌNH NGHỈ BÁN CHỦ ĐỘNG (KHÔNG KHUNG VÀNG, CHỮ KÝ KHẮC NỔI ĐEN ĐỔ BÓNG) */
+    /* KHUNG NGHỈ: NỀN HỒNG ÁNH KIM ẤM ÁP, CHỮ BÌNH THƯỜNG RÕ DẤU */
     .shop-closed-screen {
       display: none;
       min-height: 100vh;
       align-items: center;
       justify-content: center;
-      padding: 48px 24px;
-      position: relative;
-      z-index: 2;
+      padding: 36px 20px;
+      background-color: #fdf0f3;
+      background-image:
+        radial-gradient(circle at 20% 18%, rgba(255, 245, 224, 0.95), transparent 48%),
+        radial-gradient(circle at 82% 24%, rgba(255, 212, 228, 0.85), transparent 50%),
+        radial-gradient(circle at 52% 88%, rgba(244, 192, 166, 0.55), transparent 56%),
+        linear-gradient(155deg, #fff7f8 0%, #fae4ea 50%, #f5dae1 100%);
     }
     .shop-closed-screen.show {
       display: flex;
     }
-    .closed-signature-box {
+    .closed-notice-box {
       width: 100%;
-      max-width: 560px;
-      padding: 24px 20px;
+      max-width: 580px;
+      padding: 36px 28px;
+      border-radius: 24px;
+      background: rgba(255, 250, 251, 0.88);
+      border: 1.5px solid rgba(226, 169, 184, 0.8);
+      box-shadow:
+        0 18px 40px rgba(138, 67, 88, 0.14),
+        0 0 0 1px rgba(255, 255, 255, 0.9) inset;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
     }
-    .engraved-signature {
-      color: #0b0b0d;
-      font-family: "Segoe Script", "Brush Script MT", "Lucida Handwriting", Georgia, serif;
+    .warm-shadow-text {
+      color: #1c1518;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       text-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.85),
-        0 -1px 0 rgba(0, 0, 0, 0.45),
-        0 6px 16px rgba(0, 0, 0, 0.35);
+        0 1px 0 rgba(255, 255, 255, 0.95),
+        0 4px 14px rgba(92, 42, 56, 0.18);
     }
     .closed-reason {
       margin: 0;
-      font-size: clamp(1.8rem, 5vw, 2.5rem);
-      font-weight: 700;
+      font-size: clamp(1.7rem, 4.8vw, 2.35rem);
+      font-weight: 800;
       line-height: 1.25;
       text-transform: uppercase;
     }
     .closed-until {
       margin: 0;
-      font-size: clamp(1.25rem, 3.6vw, 1.7rem);
-      font-weight: 700;
-      line-height: 1.4;
-      display: block;
-      visibility: visible;
-      opacity: 1;
-    }
-    .closed-thanks {
-      margin: 6px 0 0;
-      font-size: clamp(1.2rem, 3.4vw, 1.55rem);
+      font-size: clamp(1.1rem, 3vw, 1.4rem);
       font-weight: 700;
       line-height: 1.45;
+      padding: 10px 18px;
+      border-radius: 14px;
+      background: rgba(255, 236, 240, 0.92);
+      border: 1px solid rgba(214, 148, 166, 0.65);
+    }
+    .closed-thanks {
+      margin: 4px 0 0;
+      font-size: clamp(1.05rem, 2.8vw, 1.25rem);
+      font-weight: 600;
+      line-height: 1.5;
     }
     .closed-thanks .heart {
-      color: #c81e3a;
-      font-family: system-ui, sans-serif;
-      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+      color: #d62852;
+      text-shadow: 0 3px 10px rgba(214, 40, 82, 0.25);
     }
   </style>
 </head>
 <body>
-  <div class="web-backdrop" aria-hidden="true"></div>
+  <div class="sales-backdrop" aria-hidden="true"></div>
 
   <!-- MÀN HÌNH NGHỈ BÁN CHỦ ĐỘNG -->
   <div id="shopClosedScreen" class="shop-closed-screen" role="alert" aria-live="assertive">
-    <div class="closed-signature-box">
-      <p id="closedReasonText" class="engraved-signature closed-reason">TẠM NGHỈ BÁN</p>
-      <p id="closedUntilText" class="engraved-signature closed-until">MỞ BÁN LẠI: SỚM NHẤT CÓ THỂ</p>
-      <p class="engraved-signature closed-thanks">
+    <div class="closed-notice-box">
+      <p id="closedReasonText" class="warm-shadow-text closed-reason">TẠM NGHỈ BÁN</p>
+      <p id="closedUntilText" class="warm-shadow-text closed-until">Nghỉ đến ngày mở bán lại: Sớm nhất có thể</p>
+      <p class="warm-shadow-text closed-thanks">
         Rất mong sự ủng hộ của quý khách trong tương lai <span class="heart" aria-hidden="true">❤️</span>
       </p>
     </div>
@@ -699,6 +712,8 @@
       state.shopClosed = Boolean(closed);
       state.lyDoNghi = String(lyDo || "").trim();
       state.ngayMoLai = String(ngayMoLai || "").trim();
+
+      document.body.classList.toggle("is-shop-closed", state.shopClosed);
 
       if (state.shopClosed) {
         $("closedReasonText").textContent = state.lyDoNghi || "TẠM NGHỈ BÁN";
