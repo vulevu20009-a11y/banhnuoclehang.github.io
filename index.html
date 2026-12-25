@@ -39,8 +39,67 @@
       padding: 18px 20px;
       margin-bottom: 16px;
     }
-    h1 { margin: 0 0 4px; font-size: 1.45rem; }
-    .sub { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    h1 { margin: 0 0 6px; font-size: 1.45rem; }
+
+    /* GIỜ MỞ CỬA & TRẠNG THÁI NỔI BẬT */
+    .store-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0 10px;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    }
+    .status-badge.is-open {
+      background: #e6f7ed;
+      color: #146c3a;
+      border: 2px solid #1f8a4c;
+    }
+    .status-badge.is-closed {
+      background: #fdecec;
+      color: #9e1b14;
+      border: 2px solid #d93025;
+    }
+    .status-badge .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .hours-highlight {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent-dark);
+      background: #fff3e6;
+      border: 1.5px solid #f0c9a8;
+      border-radius: 10px;
+      padding: 6px 12px;
+    }
+    .closed-reminder {
+      display: none;
+      margin: 8px 0 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fff5f5;
+      border: 1.5px solid #f3c2c0;
+      color: #9e1b14;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+    .closed-reminder.show { display: block; }
+
+    .sub { margin: 8px 0 0; color: var(--muted); font-size: 0.95rem; }
     .pickup-banner {
       background: var(--pickup-bg);
       border: 2px solid var(--pickup-border);
@@ -214,7 +273,6 @@
       border-color: var(--accent);
       color: var(--accent-dark);
     }
-    .qty-val { min-width: 24px; text-align: center; font-weight: 700; }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -329,6 +387,35 @@
       color: var(--err);
       border: 1px solid #f3c2c0;
     }
+
+    /* NÚT HỦY ĐƠN TRONG 30 PHÚT */
+    .cancel-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff5f5;
+      border: 1.5px solid #f3c2c0;
+    }
+    .cancel-box.show { display: block; }
+    .cancel-note {
+      margin: 0 0 10px;
+      font-weight: 700;
+      color: #9e1b14;
+      font-size: 0.92rem;
+    }
+    .cancel-btn {
+      background: #b3261e;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cancel-btn:hover { background: #8e1c16; }
+    .cancel-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
     .qty-input {
       width: 56px;
       height: 38px;
@@ -351,12 +438,161 @@
       flex: 1 1 auto;
       min-width: 48px;
     }
+
+    /* MÀN HÌNH NGHỈ BÁN CHỦ ĐỘNG (KHUNG VÀNG ÁNH KIM + CHỮ TÍM GALAXY) */
+    .shop-closed-screen {
+      display: none;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 224, 130, 0.25), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.14), transparent 50%),
+        #fffaf2;
+    }
+    .shop-closed-screen.show {
+      display: flex;
+    }
+    .gold-frame-card {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      padding: 64px 36px 72px;
+      text-align: center;
+      background: linear-gradient(160deg, #fffdf7 0%, #fdf6e3 50%, #fffbf0 100%);
+      filter: drop-shadow(0 16px 32px rgba(184, 134, 11, 0.22));
+    }
+    .gold-frame-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .gold-frame-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .galaxy-text {
+      background: linear-gradient(135deg, #2e1065 0%, #6d28d9 35%, #a855f7 65%, #3b0764 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .closed-reason {
+      margin: 0;
+      font-size: clamp(1.35rem, 4vw, 1.65rem);
+      line-height: 1.35;
+      text-transform: uppercase;
+    }
+    .closed-until {
+      margin: 0;
+      font-size: clamp(1.05rem, 3vw, 1.2rem);
+      line-height: 1.45;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(109, 40, 217, 0.07);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+    }
+    .closed-thanks {
+      margin: 6px 0 0;
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+    .closed-thanks .heart {
+      color: #e11d48;
+      -webkit-text-fill-color: #e11d48;
+      font-size: 1.2em;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <!-- MÀN HÌNH NGHỈ BÁN CHỦ ĐỘNG (KHUNG VÀNG ÁNH KIM) -->
+  <div id="shopClosedScreen" class="shop-closed-screen" role="alert" aria-live="assertive">
+    <div class="gold-frame-card">
+      <svg class="gold-frame-svg" viewBox="0 0 360 560" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f7e28b" />
+            <stop offset="28%" stop-color="#d4af37" />
+            <stop offset="52%" stop-color="#fff4b8" />
+            <stop offset="76%" stop-color="#b8860b" />
+            <stop offset="100%" stop-color="#f3d673" />
+          </linearGradient>
+        </defs>
+        <!-- Khung viền kép vát cong nữ tính (tối ưu từ mẫu số 3 trong ảnh) -->
+        <path d="M180 12 L212 38 Q228 50 248 56 L308 82 Q334 94 334 122 L334 438 Q334 466 308 478 L248 504 Q228 510 212 522 L180 548 L148 522 Q132 510 112 504 L52 478 Q26 466 26 438 L26 122 Q26 94 52 82 L112 56 Q132 50 148 38 Z"
+              fill="none" stroke="url(#goldGrad)" stroke-width="5" stroke-linejoin="round" />
+        <path d="M180 24 L208 47 Q222 58 242 64 L298 88 Q322 99 322 124 L322 436 Q322 461 298 472 L242 496 Q222 502 208 513 L180 536 L152 513 Q138 502 118 496 L62 472 Q38 461 38 436 L38 124 Q38 99 62 88 L118 64 Q138 58 152 47 Z"
+              fill="none" stroke="url(#goldGrad)" stroke-width="2" stroke-linejoin="round" />
+        <!-- Dải lụa mềm mại bên phải -->
+        <path d="M286 118 C328 165, 314 235, 304 285 C296 322, 318 362, 302 412"
+              fill="none" stroke="url(#goldGrad)" stroke-width="3.2" stroke-linecap="round" />
+        <!-- Bông hoa góc trên phải -->
+        <g transform="translate(284, 118)" fill="none" stroke="url(#goldGrad)" stroke-width="2">
+          <circle cx="0" cy="0" r="6" fill="url(#goldGrad)" opacity="0.85" />
+          <ellipse cx="0" cy="-13" rx="6" ry="9" />
+          <ellipse cx="12" cy="-5" rx="6" ry="9" transform="rotate(68 12 -5)" />
+          <ellipse cx="8" cy="11" rx="6" ry="9" transform="rotate(140 8 11)" />
+          <ellipse cx="-8" cy="11" rx="6" ry="9" transform="rotate(-140 -8 11)" />
+          <ellipse cx="-12" cy="-5" rx="6" ry="9" transform="rotate(-68 -12 -5)" />
+        </g>
+        <!-- Hoa nhỏ điểm xuyết -->
+        <g transform="translate(268, 146)" fill="none" stroke="url(#goldGrad)" stroke-width="1.6">
+          <circle cx="0" cy="0" r="2.2" fill="url(#goldGrad)" />
+          <circle cx="0" cy="-5" r="2.4" />
+          <circle cx="5" cy="-1" r="2.4" />
+          <circle cx="3" cy="5" r="2.4" />
+          <circle cx="-3" cy="5" r="2.4" />
+          <circle cx="-5" cy="-1" r="2.4" />
+        </g>
+        <!-- Hoa nhỏ cuối dải lụa -->
+        <circle cx="302" cy="416" r="4.5" fill="url(#goldGrad)" />
+        <!-- Họa tiết đối xứng đáy khung -->
+        <g stroke="url(#goldGrad)" fill="none" stroke-width="2" stroke-linecap="round">
+          <line x1="180" y1="458" x2="180" y2="512" />
+          <circle cx="180" cy="454" r="2.5" fill="url(#goldGrad)" />
+          <path d="M180 510 C168 502, 158 516, 170 518 C176 519, 180 514, 180 510 Z" />
+          <path d="M180 510 C192 502, 202 516, 190 518 C184 519, 180 514, 180 510 Z" />
+          <path d="M150 518 Q164 524 180 518 Q196 524 210 518" stroke-width="1.6" />
+        </g>
+      </svg>
+
+      <div class="gold-frame-content">
+        <p id="closedReasonText" class="galaxy-text closed-reason">TẠM NGHỈ BÁN</p>
+        <p id="closedUntilText" class="galaxy-text closed-until">MỞ BÁN LẠI: SỚM NHẤT CÓ THỂ</p>
+        <p class="galaxy-text closed-thanks">
+          Rất mong sự ủng hộ của quý khách trong tương lai <span class="heart" aria-hidden="true">❤️</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- GIAO DIỆN ĐẶT HÀNG CHÍNH -->
+  <div id="mainApp" class="wrap">
     <header>
       <h1>Nước &amp; Bánh Lê Hằng</h1>
+
+      <div class="store-status-bar">
+        <span id="storeStatusBadge" class="status-badge is-open">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="storeStatusText">ĐANG MỞ CỬA</span>
+        </span>
+        <span class="hours-highlight">GIỜ BÁN HÀNG: 06:00 – 20:00 MỖI NGÀY</span>
+      </div>
+
+      <p id="closedReminder" class="closed-reminder">
+        Quán hiện đang ngoài giờ phục vụ (20:00 – 06:00), không thể nhận đơn trong khung giờ nghỉ. Quý khách vẫn có thể đặt hàng trước bình thường nhưng vui lòng chọn giờ nhận từ 06:00 khi quán mở bán lại!
+      </p>
+
       <p class="sub">ĐẶT TRƯỚC ÍT NHẤT 20 PHÚT TRƯỚC KHI LẤY (đặt 12 h thì ghi 12 h 20p để các bạn không phải chờ )❤️ &bull; Xác nhận nhanh qua Zalo hoặc Messenger</p>
     </header>
 
@@ -400,9 +636,9 @@
         </div>
         <div class="field-group">
           <label for="gioNhan">Giờ nhận *</label>
-          <small class="hint-above-time">Đặt trước ít nhất 20 phút kể từ lúc đặt; nhớ tới lấy hàng đúng giờ nhé</small>
+          <small class="hint-above-time">Khung giờ nhận: 06:00 – 20:00 mỗi ngày. Đặt trước ít nhất 20 phút kể từ lúc đặt.</small>
           <div class="time-input-wrap is-empty" data-placeholder="giờ / phút / buổi">
-            <input id="gioNhan" name="gioNhan" type="time" required />
+            <input id="gioNhan" name="gioNhan" type="time" min="06:00" max="20:00" required />
           </div>
         </div>
       </div>
@@ -426,6 +662,12 @@
       </div>
 
       <div id="statusBox" class="msg" role="status" aria-live="polite"></div>
+
+      <!-- CHỈ HIỆN SAU KHI ĐẶT THÀNH CÔNG (TRONG VÒNG 30 PHÚT) -->
+      <div id="cancelBox" class="cancel-box">
+        <p class="cancel-note" id="cancelNote">ĐƯỢC PHÉP HỦY ĐƠN TRONG 30 PHÚT</p>
+        <button id="cancelOrderBtn" type="button" class="cancel-btn">HỦY ĐƠN</button>
+      </div>
     </form>
   </div>
 
@@ -435,6 +677,9 @@
     const MESSENGER = "https://m.me/le.vu.364578";
     const PICKUP_ADDRESS = "125, đường Cô Bắc, Dĩ An, TP Hồ Chí Minh";
     const MIN_LEAD_MINUTES = 20;
+    const OPEN_HOUR = 6;   // 06:00 mở cửa
+    const CLOSE_HOUR = 20; // 20:00 đóng cửa
+    const CANCEL_WINDOW_MS = 30 * 60 * 1000; // 30 phút
 
     const FALLBACK_CONFIG = {
       sanPham: [],
@@ -448,8 +693,14 @@
       sanPham: [],
       nguongCoc: FALLBACK_CONFIG.nguongCoc,
       tyLeCoc: FALLBACK_CONFIG.tyLeCoc,
-      gioHang: {}
+      gioHang: {},
+      shopClosed: false,
+      lyDoNghi: "",
+      ngayMoLai: "",
+      lastOrder: null
     };
+
+    let cancelTimerId = null;
 
     const $ = (id) => document.getElementById(id);
     const fmtVnd = (n) => Number(n || 0).toLocaleString("vi-VN") + "đ";
@@ -473,6 +724,41 @@
       return s;
     }
 
+    function updateStoreHoursStatus() {
+      const now = new Date();
+      const minutesNow = now.getHours() * 60 + now.getMinutes();
+      const isOpen = minutesNow >= OPEN_HOUR * 60 && minutesNow < CLOSE_HOUR * 60;
+
+      const badge = $("storeStatusBadge");
+      const text = $("storeStatusText");
+      const reminder = $("closedReminder");
+
+      badge.classList.toggle("is-open", isOpen);
+      badge.classList.toggle("is-closed", !isOpen);
+      text.textContent = isOpen ? "ĐANG MỞ CỬA" : "ĐANG ĐÓNG CỬA";
+      reminder.classList.toggle("show", !isOpen);
+    }
+
+    function applyManualCloseState(closed, lyDo, ngayMoLai) {
+      const screen = $("shopClosedScreen");
+      const app = $("mainApp");
+      state.shopClosed = Boolean(closed);
+      state.lyDoNghi = String(lyDo || "").trim();
+      state.ngayMoLai = String(ngayMoLai || "").trim();
+
+      if (state.shopClosed) {
+        $("closedReasonText").textContent = state.lyDoNghi || "TẠM NGHỈ BÁN";
+        $("closedUntilText").textContent = state.ngayMoLai
+          ? `THỜI GIAN MỞ BÁN LẠI: ${state.ngayMoLai}`
+          : "THỜI GIAN MỞ BÁN LẠI: SẼ THÔNG BÁO SAU";
+        screen.classList.add("show");
+        app.style.display = "none";
+      } else {
+        screen.classList.remove("show");
+        app.style.display = "block";
+      }
+    }
+
     function validatePickupTime(ngayNhan, gioNhan) {
       if (!ngayNhan || !gioNhan) {
         return "Vui lòng chọn đầy đủ ngày nhận và giờ nhận.";
@@ -482,6 +768,12 @@
       if (partsDate.length !== 3 || partsTime.length < 2) {
         return "Định dạng ngày hoặc giờ nhận không hợp lệ.";
       }
+
+      const pickupMinutes = partsTime[0] * 60 + partsTime[1];
+      if (pickupMinutes < OPEN_HOUR * 60 || pickupMinutes > CLOSE_HOUR * 60) {
+        return "Quán chỉ phục vụ từ 06:00 đến 20:00 mỗi ngày. Không thể chọn giờ nhận trong khung giờ nghỉ — vui lòng lùi giờ nhận về từ 06:00 đến 20:00.";
+      }
+
       const pickup = new Date(
         partsDate[0],
         partsDate[1] - 1,
@@ -495,7 +787,7 @@
       }
       const minAllowed = new Date(Date.now() + MIN_LEAD_MINUTES * 60 * 1000);
       if (pickup < minAllowed) {
-        return `Vui lòng đặt trước ít nhất ${MIN_LEAD_MINUTES} phút so với hiện tại.`;
+        return `Vui lòng đặt trước ít nhất ${MIN_LEAD_MINUTES} phút so với hiện tại (trong khung giờ 06:00 – 20:00).`;
       }
       return "";
     }
@@ -691,6 +983,41 @@
       box.textContent = text;
     }
 
+    function hideCancelBox() {
+      if (cancelTimerId) {
+        clearInterval(cancelTimerId);
+        cancelTimerId = null;
+      }
+      state.lastOrder = null;
+      $("cancelBox").classList.remove("show");
+    }
+
+    function startCancelCountdown(maGui, maDon, sdt) {
+      const expiresAt = Date.now() + CANCEL_WINDOW_MS;
+      state.lastOrder = { maGui, maDon, sdt, expiresAt };
+      const box = $("cancelBox");
+      const note = $("cancelNote");
+      const btn = $("cancelOrderBtn");
+      btn.disabled = false;
+      box.classList.add("show");
+
+      const tick = () => {
+        const remain = expiresAt - Date.now();
+        if (remain <= 0) {
+          hideCancelBox();
+          return;
+        }
+        const mm = String(Math.floor(remain / 60000)).padStart(2, "0");
+        const ss = String(Math.floor((remain % 60000) / 1000)).padStart(2, "0");
+        const label = maDon ? `đơn ${maDon}` : `mã ${maGui}`;
+        note.textContent = `ĐƯỢC PHÉP HỦY ĐƠN TRONG 30 PHÚT — Còn lại ${mm}:${ss} để hủy ${label}.`;
+      };
+
+      if (cancelTimerId) clearInterval(cancelTimerId);
+      tick();
+      cancelTimerId = setInterval(tick, 1000);
+    }
+
     function createSubmissionId() {
       if (window.crypto && typeof window.crypto.randomUUID === "function") {
         return "LH-" + window.crypto.randomUUID().slice(0, 8).toUpperCase();
@@ -714,10 +1041,20 @@
     }
 
     async function loadMenu() {
+      updateStoreHoursStatus();
       try {
         const res = await fetch(API + "?t=" + Date.now(), { cache: "no-store" });
         const data = await res.json();
         if (data && data.ok) {
+          // Chế độ nghỉ bán chủ động từ Google Sheet
+          const closedFlag = String(data.dongCuaChuDong ?? data.tamNghi ?? "").trim().toUpperCase();
+          const isManualClosed =
+            data.dongCuaChuDong === true ||
+            data.tamNghi === true ||
+            ["TRUE", "1", "CO", "CÓ", "DONG", "ĐÓNG", "NGHI", "NGHỈ"].includes(closedFlag);
+
+          applyManualCloseState(isManualClosed, data.lyDoNghi, data.ngayMoLai);
+
           state.sanPham = Array.isArray(data.sanPham) ? data.sanPham : [];
           if (data.nguongCoc != null) state.nguongCoc = Number(data.nguongCoc);
           if (data.tyLeCoc != null) state.tyLeCoc = Number(data.tyLeCoc);
@@ -733,6 +1070,7 @@
     $("messengerLink").href = MESSENGER;
     bindQtyEvents($("bestSellerList"));
     bindQtyEvents($("menuList"));
+    setInterval(updateStoreHoursStatus, 30000);
 
     $("copyAddrBtn").addEventListener("click", async () => {
       try {
@@ -751,8 +1089,45 @@
       }
     });
 
+    $("cancelOrderBtn").addEventListener("click", async () => {
+      if (!state.lastOrder) return;
+      if (Date.now() > state.lastOrder.expiresAt) {
+        hideCancelBox();
+        return showStatus("err", "Đã hết thời gian 30 phút cho phép hủy đơn.");
+      }
+      if (!confirm("Bạn chắc chắn muốn hủy đơn hàng vừa đặt?")) return;
+
+      const btn = $("cancelOrderBtn");
+      btn.disabled = true;
+      try {
+        const res = await fetch(API, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "cancelOrder",
+            maGui: state.lastOrder.maGui,
+            maDon: state.lastOrder.maDon,
+            sdt: state.lastOrder.sdt
+          })
+        });
+        const data = await res.json().catch(() => ({ ok: true }));
+        if (data && data.ok === false) {
+          showStatus("err", data.error || "Không hủy được đơn hàng. Vui lòng liên hệ Zalo/Messenger.");
+          btn.disabled = false;
+        } else {
+          hideCancelBox();
+          showStatus("ok", "Đã hủy đơn hàng thành công.");
+        }
+      } catch (_) {
+        showStatus("err", "Lỗi kết nối khi hủy đơn. Vui lòng nhắn Zalo hoặc Messenger để shop hỗ trợ.");
+        btn.disabled = false;
+      }
+    });
+
     $("orderForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (state.shopClosed) return;
+
       const actionsEl = document.querySelector(".actions");
       actionsEl?.classList.remove("highlight-contact");
 
@@ -795,11 +1170,13 @@
         if (data && data.ok === false) {
           showStatus("err", data.error || "Máy chủ từ chối đơn hàng.");
         } else {
-          const maDon = data && (data.maDon || data.orderCode) ? ` (${data.maDon || data.orderCode})` : "";
+          const maDon = data && (data.maDon || data.orderCode) ? String(data.maDon || data.orderCode) : "";
+          const maDonText = maDon ? ` (${maDon})` : "";
           showStatus(
             "ok",
-            `Đặt đơn thành công${maDon}! Vui lòng bấm Liên hệ Zalo hoặc Messenger bên dưới để xác nhận nhanh (nếu cần gửi thủ công, hãy bấm Sao chép nội dung đơn).\nCảm ơn quý khách đã tin tưởng và ủng hộ Nước & Bánh Lê Hằng!`
+            `Đặt đơn thành công${maDonText}! Lưu ý: ĐƯỢC PHÉP HỦY ĐƠN TRONG 30 PHÚT.\nVui lòng bấm Liên hệ Zalo hoặc Messenger bên dưới để xác nhận nhanh (nếu cần gửi thủ công, hãy bấm Sao chép nội dung đơn).\nCảm ơn quý khách đã tin tưởng và ủng hộ Nước & Bánh Lê Hằng!`
           );
+          startCancelCountdown(maGui, maDon, sdt);
           actionsEl?.classList.add("highlight-contact");
           $("statusBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
         }
