@@ -30,22 +30,16 @@
       line-height: 1.5;
     }
 
-    /* NỀN KHUNG BÁN HÀNG: KHUNG XANH GỐC, KHÔNG VIỀN XANH CHE MÀN HÌNH */
+    /* NỀN KHUNG BÁN HÀNG: PHỦ KÍN 100% x 100% PHÍA SAU, KHÔNG CHÈN THÊM GÌ */
     .sales-backdrop {
       position: fixed;
       inset: 0;
       z-index: -1;
       pointer-events: none;
-      background-color: #f6efe6;
       background-image: var(--sales-frame-url);
       background-position: center center;
       background-repeat: no-repeat;
-      background-size: cover;
-    }
-    @media (max-width: 640px) {
-      .sales-backdrop {
-        background-size: contain;
-      }
+      background-size: 100% 100%;
     }
     body.is-shop-closed .sales-backdrop {
       display: none;
